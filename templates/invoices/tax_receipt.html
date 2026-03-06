@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Tax receipt {{ receipt.receipt_number }} — ABONNET ISMS{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Tax receipt</h1>
+<div class="max-w-lg bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+  <p class="text-slate-600 mb-4">Receipt <strong>{{ receipt.receipt_number }}</strong> for invoice {{ invoice.invoice_number }}.</p>
+  <dl class="space-y-2 text-sm">
+    <div><dt class="text-slate-500">Client</dt><dd class="font-medium">{{ invoice.contract.client.name }}</dd></div>
+    <div><dt class="text-slate-500">Amount</dt><dd>${{ "%.2f"|format(invoice.total) }} (GST: ${{ "%.2f"|format(invoice.gst_amount) }}, QST: ${{ "%.2f"|format(invoice.qst_amount) }})</dd></div>
+    <div><dt class="text-slate-500">Issued</dt><dd>{{ receipt.issued_at.strftime('%Y-%m-%d %H:%M') }}</dd></div>
+  </dl>
+  <p class="text-slate-500 text-sm mt-4">All fees are non-refundable.</p>
+  <div class="mt-6 flex gap-3">
+    <a href="{{ url_for('invoices.tax_receipt', invoice_id=invoice.id, download=1) }}" class="px-4 py-2 bg-abonnet text-white rounded-lg font-medium hover:bg-abonnet-dark">Download receipt</a>
+    <a href="{{ url_for('invoices.detail', invoice_id=invoice.id) }}" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50">Back to invoice</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.invoice_number }} — ABONNET ISMS{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Invoice {{ invoice.invoice_number }}</h1>
+<div class="max-w-2xl bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+  <dl class="grid grid-cols-2 gap-3 text-sm mb-6">
+    <div><dt class="text-slate-500">Client</dt><dd class="font-medium">{{ invoice.contract.client.name }}</dd></div>
+    <div><dt class="text-slate-500">Contract</dt><dd>{{ invoice.contract.contract_number }}</dd></div>
+    <div><dt class="text-slate-500">Issue date</dt><dd>{{ invoice.issue_date.strftime('%Y-%m-%d') }}</dd></div>
+    <div><dt class="text-slate-500">Due date</dt><dd>{{ invoice.due_date.strftime('%Y-%m-%d') }}</dd></div>
+    <div><dt class="text-slate-500">Period</dt><dd>{{ invoice.period_start.strftime('%Y-%m-%d') }} – {{ invoice.period_end.strftime('%Y-%m-%d') }}</dd></div>
+    <div><dt class="text-slate-500">Billing</dt><dd>{{ invoice.billing_type | title }}</dd></div>
+  </dl>
+  {% if invoice.line_invoices %}
+  <table class="w-full border-t border-slate-200 pt-4 mb-2">
+    <thead><tr><th class="text-left text-slate-600 py-1">Description</th><th class="text-right text-slate-600">Amount</th></tr></thead>
+    <tbody>
+      {% for li in invoice.line_invoices %}
+      <tr><td class="py-1">{{ li.description }}</td><td class="text-right">${{ "%.2f"|format(li.amount) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <table class="w-full border-t border-slate-200 pt-4">
+    <tr><td class="py-1 text-slate-600">Subtotal</td><td class="text-right">${{ "%.2f"|format(invoice.subtotal) }}</td></tr>
+    <tr><td class="py-1 text-slate-600">GST (5%)</td><td class="text-right">${{ "%.2f"|format(invoice.gst_amount) }}</td></tr>
+    <tr><td class="py-1 text-slate-600">QST (9.975%)</td><td class="text-right">${{ "%.2f"|format(invoice.qst_amount) }}</td></tr>
+    <tr class="font-bold text-lg"><td class="py-2">Total</td><td class="text-right">${{ "%.2f"|format(invoice.total) }}</td></tr>
+  </table>
+  <p class="text-slate-500 text-sm mt-4">{{ invoice.non_refundable_note }}</p>
+  <p class="mt-4"><span class="px-2 py-0.5 rounded {% if invoice.status == 'paid' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ invoice.status }}</span>{% if invoice.payment_method %} — Paid via {{ invoice.payment_method | replace('_', ' ') | title }}{% endif %}</p>
+  <div class="mt-6 flex gap-3">
+    {% if current_user.is_advisor and invoice.status != 'paid' %}
+    <a href="{{ url_for('invoices.pay', invoice_id=invoice.id) }}" class="px-4 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700">Record payment</a>
+    {% endif %}
+    {% if invoice.status == 'paid' %}
+    <a href="{{ url_for('invoices.tax_receipt', invoice_id=invoice.id) }}" class="px-4 py-2 bg-abonnet text-white rounded-lg font-medium hover:bg-abonnet-dark">Tax receipt</a>
+    <a href="{{ url_for('invoices.tax_receipt', invoice_id=invoice.id, download=1) }}" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50">Download receipt</a>
+    {% endif %}
+    <a href="{{ url_for('invoices.list_invoices') }}" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50">Back to invoices</a>
+  </div>
+</div>
+{% endblock %}

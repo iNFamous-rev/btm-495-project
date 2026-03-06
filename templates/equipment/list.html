@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Equipment — ABONNET ISMS{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Equipment</h1>
+<div class="flex gap-2 mb-4">
+  <a href="?type=&status=" class="px-3 py-1.5 rounded-lg {% if not eq_type and not status %}bg-abonnet text-white{% else %}bg-slate-200 text-slate-700{% endif %}">All</a>
+  <a href="?type=computer" class="px-3 py-1.5 rounded-lg {% if eq_type == 'computer' %}bg-abonnet text-white{% else %}bg-slate-200 text-slate-700{% endif %}">Computers</a>
+  <a href="?type=modem" class="px-3 py-1.5 rounded-lg {% if eq_type == 'modem' %}bg-abonnet text-white{% else %}bg-slate-200 text-slate-700{% endif %}">Modems</a>
+  <a href="?status=available" class="px-3 py-1.5 rounded-lg {% if status == 'available' %}bg-abonnet text-white{% else %}bg-slate-200 text-slate-700{% endif %}">Available</a>
+  <a href="?status=assigned" class="px-3 py-1.5 rounded-lg {% if status == 'assigned' %}bg-abonnet text-white{% else %}bg-slate-200 text-slate-700{% endif %}">Assigned</a>
+</div>
+<p class="mb-4"><a href="{{ url_for('equipment.deliver') }}" class="text-abonnet font-medium">+ Deliver equipment to contract</a></p>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  {% if equipment %}
+  <table class="min-w-full divide-y divide-slate-200">
+    <thead class="bg-slate-50">
+      <tr>
+        <th class="px-5 py-3 text-left text-xs font-medium text-slate-500 uppercase">Type</th>
+        <th class="px-5 py-3 text-left text-xs font-medium text-slate-500 uppercase">Serial</th>
+        <th class="px-5 py-3 text-left text-xs font-medium text-slate-500 uppercase">Model</th>
+        <th class="px-5 py-3 text-left text-xs font-medium text-slate-500 uppercase">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200">
+      {% for e in equipment %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-5 py-3 font-medium">{{ e.equipment_type | title }}</td>
+        <td class="px-5 py-3">{{ e.serial_number }}</td>
+        <td class="px-5 py-3">{{ e.model or '—' }}</td>
+        <td class="px-5 py-3"><span class="px-2 py-0.5 rounded text-sm {% if e.status == 'available' %}bg-emerald-100 text-emerald-800{% elif e.status == 'assigned' %}bg-sky-100 text-sky-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ e.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="px-5 py-8 text-slate-500">No equipment found.</p>
+  {% endif %}
+</div>
+{% endblock %}

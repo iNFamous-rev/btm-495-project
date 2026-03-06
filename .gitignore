@@ -1,0 +1,14 @@
+# Local
+venv/
+.venv/
+*.db
+__pycache__/
+*.py[cod]
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store

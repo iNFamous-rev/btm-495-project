@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Statistics — ABONNET ISMS{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Statistics report</h1>
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 print:shadow-none" id="report">
+  <h2 class="font-semibold text-slate-800 mb-4">Contracts</h2>
+  <ul class="space-y-1 text-sm mb-6">
+    <li>Active: {{ active_contracts }}</li>
+    <li>Expired: {{ expired }}</li>
+    <li>Terminated: {{ terminated }}</li>
+    <li>Expiring in 30 days: {{ expiring_30 }}</li>
+  </ul>
+  <h2 class="font-semibold text-slate-800 mb-4">Clients</h2>
+  <ul class="space-y-1 text-sm mb-6">
+    <li>Total: {{ clients_total }}</li>
+    {% for k, v in by_type.items() %}
+    <li>{{ k | title }}: {{ v }}</li>
+    {% endfor %}
+  </ul>
+  <h2 class="font-semibold text-slate-800 mb-4">Invoices</h2>
+  <ul class="space-y-1 text-sm mb-6">
+    <li>Pending: {{ invoices_pending }}</li>
+    <li>Paid: {{ invoices_paid }}</li>
+    <li>Revenue (paid): ${{ "%.2f"|format(revenue) }}</li>
+  </ul>
+  <h2 class="font-semibold text-slate-800 mb-4">Equipment</h2>
+  <ul class="space-y-1 text-sm mb-6">
+    {% for k, v in equipment_by_type.items() %}
+    <li>{{ k | title }}: {{ v }}</li>
+    {% endfor %}
+    {% for k, v in equipment_by_status.items() %}
+    <li>Status {{ k }}: {{ v }}</li>
+    {% endfor %}
+  </ul>
+  <div class="flex gap-3 print:hidden">
+    <button type="button" onclick="window.print()" class="px-4 py-2 bg-abonnet text-white rounded-lg font-medium hover:bg-abonnet-dark">Print</button>
+    <a href="{{ url_for('reports.index') }}" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50">Back</a>
+  </div>
+</div>
+{% endblock %}

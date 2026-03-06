@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Record payment — {{ invoice.invoice_number }}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Record payment</h1>
+<div class="max-w-lg bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+  <p class="text-slate-600 mb-4">Invoice <strong>{{ invoice.invoice_number }}</strong> — Total: ${{ "%.2f"|format(invoice.total) }}. All fees are non-refundable.</p>
+  <form method="post" action="{{ url_for('invoices.pay', invoice_id=invoice.id) }}" class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-2">Payment method *</label>
+      <div class="space-y-2">
+        {% for m in payment_methods %}
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="payment_method" value="{{ m }}" required class="text-abonnet focus:ring-abonnet">
+          <span>{{ m | replace('_', ' ') | title }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700">Record payment</button>
+      <a href="{{ url_for('invoices.detail', invoice_id=invoice.id) }}" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ABONNET ISMS{% endblock %}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+  <style>
+    body { font-family: 'DM Sans', system-ui, sans-serif; margin: 0; background: #f8fafc; color: #1e293b; min-height: 100vh; }
+    .max-w-7xl { max-width: 80rem; margin-left: auto; margin-right: auto; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    nav { background: #0e7490; color: white; padding: 0 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    nav a { color: rgba(255,255,255,0.9); text-decoration: none; padding: 1rem 0.5rem; display: inline-block; }
+    nav a:hover { color: white; }
+    .bg-white { background: white; }
+    .rounded-2xl { border-radius: 1rem; }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    .border { border-width: 1px; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .p-8 { padding: 2rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mt-16 { margin-top: 4rem; }
+    .max-w-md { max-width: 28rem; margin-left: auto; margin-right: auto; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: #334155; margin-bottom: 0.25rem; }
+    input[type="text"], input[type="password"], input[type="email"], input[type="number"], select, textarea { width: 100%; padding: 0.5rem 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; box-sizing: border-box; }
+    button[type="submit"], .bg-abonnet { background: #0e7490; color: white; border: none; padding: 0.625rem 1rem; border-radius: 0.5rem; font-weight: 500; cursor: pointer; width: 100%; }
+    button[type="submit"]:hover { background: #0c4a6e; }
+    .text-abonnet { color: #0e7490; }
+    .text-2xl { font-size: 1.5rem; }
+    .font-bold { font-weight: 700; }
+    .text-slate-500 { color: #64748b; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem 1.25rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; font-size: 0.75rem; font-weight: 500; color: #64748b; text-transform: uppercase; }
+    tr:hover { background: #f8fafc; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .bg-emerald-100 { background: #d1fae5; }
+    .text-emerald-800 { color: #065f46; }
+    .bg-red-100 { background: #fee2e2; }
+    .text-red-800 { color: #991b1b; }
+    .bg-amber-100 { background: #fef3c7; }
+    .text-amber-800 { color: #92400e; }
+    .bg-sky-100 { background: #e0f2fe; }
+    .text-sky-800 { color: #075985; }
+    nav .flex { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    nav .flex > div { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+    .h-14 { height: 3.5rem; }
+    main { display: block; min-height: 40vh; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  {% if current_user.is_authenticated %}
+  <nav class="bg-abonnet text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-14">
+        <div class="flex items-center gap-6">
+          <a href="{{ url_for('main.dashboard') }}" class="font-semibold text-lg">ABONNET Inc.</a>
+          <a href="{{ url_for('main.dashboard') }}" class="text-white/90 hover:text-white">Dashboard</a>
+          <a href="{{ url_for('contracts.list_contracts') }}" class="text-white/90 hover:text-white">Contracts</a>
+          {% if current_user.is_advisor %}
+          <a href="{{ url_for('clients.list_clients') }}" class="text-white/90 hover:text-white">Clients</a>
+          <a href="{{ url_for('equipment.list_equipment') }}" class="text-white/90 hover:text-white">Equipment</a>
+          {% endif %}
+          <a href="{{ url_for('invoices.list_invoices') }}" class="text-white/90 hover:text-white">Invoices</a>
+          {% if current_user.is_client %}<a href="{{ url_for('main.access_history') }}" class="text-white/90 hover:text-white">Access history</a>{% endif %}
+          {% if current_user.is_advisor %}
+          <a href="{{ url_for('reports.index') }}" class="text-white/90 hover:text-white">Reports</a>
+          {% endif %}
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-white/80">{{ current_user.username }} ({{ current_user.role }})</span>
+          <a href="{{ url_for('auth.logout') }}" class="text-white/90 hover:text-white text-sm">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-4 space-y-2">
+          {% for category, msg in messages %}
+            <div class="px-4 py-3 rounded-lg {% if category == 'success' %}bg-emerald-100 text-emerald-800{% elif category == 'danger' %}bg-red-100 text-red-800{% elif category == 'warning' %}bg-amber-100 text-amber-800{% else %}bg-sky-100 text-sky-800{% endif %}">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { colors: { abonnet: { DEFAULT: '#0e7490', dark: '#0c4a6e', light: '#22d3ee' } } } } };</script>
+</body>
+</html>

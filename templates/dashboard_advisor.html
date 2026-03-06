@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ABONNET ISMS{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Advisor Dashboard</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+    <p class="text-slate-500 text-sm">Active contracts</p>
+    <p class="text-2xl font-bold text-abonnet">{{ active_contracts }}</p>
+    <a href="{{ url_for('contracts.list_contracts', status='active') }}" class="text-abonnet text-sm font-medium mt-1 inline-block">View →</a>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+    <p class="text-slate-500 text-sm">Available equipment</p>
+    <p class="text-2xl font-bold text-emerald-600">{{ available_equipment }}</p>
+    <a href="{{ url_for('equipment.list_equipment', status='available') }}" class="text-abonnet text-sm font-medium mt-1 inline-block">View →</a>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+    <p class="text-slate-500 text-sm">Assigned equipment</p>
+    <p class="text-2xl font-bold text-slate-700">{{ assigned_equipment }}</p>
+    <a href="{{ url_for('equipment.list_equipment', status='assigned') }}" class="text-abonnet text-sm font-medium mt-1 inline-block">View →</a>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center">
+    <h2 class="font-semibold text-slate-800">Contracts expiring in 90 days</h2>
+    <a href="{{ url_for('contracts.list_contracts', status='active') }}" class="text-abonnet text-sm font-medium">All contracts</a>
+  </div>
+  {% if expiring_contracts %}
+  <table class="min-w-full divide-y divide-slate-200">
+    <thead class="bg-slate-50">
+      <tr>
+        <th class="px-5 py-3 text-left text-xs font-medium text-slate-500 uppercase">Contract</th>
+        <th class="px-5 py-3 text-left text-xs font-medium text-slate-500 uppercase">Client</th>
+        <th class="px-5 py-3 text-left text-xs font-medium text-slate-500 uppercase">End date</th>
+        <th class="px-5 py-3 text-left text-xs font-medium text-slate-500 uppercase">Days left</th>
+        <th class="px-5 py-3 text-right text-xs font-medium text-slate-500 uppercase">Action</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200">
+      {% for c in expiring_contracts %}
+      <tr class="hover:bg-slate-50">
+        <td class="px-5 py-3 font-medium">{{ c.contract_number }}</td>
+        <td class="px-5 py-3">{{ c.client.name }}</td>
+        <td class="px-5 py-3">{{ c.end_date.strftime('%Y-%m-%d') }}</td>
+        <td class="px-5 py-3">{{ c.days_until_expiry }} days</td>
+        <td class="px-5 py-3 text-right">
+          <a href="{{ url_for('contracts.detail', contract_id=c.id) }}" class="text-abonnet font-medium">View</a>
+          <a href="{{ url_for('contracts.renew', contract_id=c.id) }}" class="ml-3 text-emerald-600 font-medium">Renew</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="px-5 py-8 text-slate-500">No contracts expiring in the next 90 days.</p>
+  {% endif %}
+</div>
+
+<div class="mt-6 flex gap-3">
+  <a href="{{ url_for('clients.create') }}" class="inline-flex items-center px-4 py-2 bg-abonnet text-white rounded-lg font-medium hover:bg-abonnet-dark">New client</a>
+  <a href="{{ url_for('contracts.open_contract') }}" class="inline-flex items-center px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-slate-50">Open contract</a>
+  <a href="{{ url_for('equipment.deliver') }}" class="inline-flex items-center px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-slate-50">Deliver equipment</a>
+</div>
+{% endblock %}

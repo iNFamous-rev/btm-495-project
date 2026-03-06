@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Contract {{ contract.contract_number }} — ABONNET ISMS{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Contract {{ contract.contract_number }}</h1>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+    <h2 class="font-semibold text-slate-800 mb-4">Details</h2>
+    <dl class="space-y-2 text-sm">
+      <div><dt class="text-slate-500">Client</dt><dd class="font-medium">{{ contract.client.name }}</dd></div>
+      <div><dt class="text-slate-500">Period</dt><dd>{{ contract.start_date.strftime('%Y-%m-%d') }} – {{ contract.end_date.strftime('%Y-%m-%d') }}</dd></div>
+      <div><dt class="text-slate-500">Status</dt><dd><span class="px-2 py-0.5 rounded {% if contract.status == 'active' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-700{% endif %}">{{ contract.status }}</span></dd></div>
+      <div><dt class="text-slate-500">Monthly fee</dt><dd>${{ "%.2f"|format(contract.monthly_fee) }}</dd></div>
+      <div><dt class="text-slate-500">Annual fee</dt><dd>${{ "%.2f"|format(contract.annual_fee) }}</dd></div>
+      {% if contract.notes %}<div><dt class="text-slate-500">Notes</dt><dd>{{ contract.notes }}</dd></div>{% endif %}
+      {% if contract.terminated_at %}<div><dt class="text-slate-500">Terminated</dt><dd>{{ contract.terminated_at.strftime('%Y-%m-%d %H:%M') }}</dd></div>{% endif %}
+    </dl>
+    {% if current_user.is_advisor and contract.status == 'active' %}
+    <div class="mt-6 flex gap-3">
+      <a href="{{ url_for('contracts.renew', contract_id=contract.id) }}" class="px-4 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700">Renew contract</a>
+      <a href="{{ url_for('contracts.terminate', contract_id=contract.id) }}" class="px-4 py-2 border border-red-300 text-red-700 rounded-lg font-medium hover:bg-red-50">Terminate</a>
+    </div>
+    {% endif %}
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+    <h2 class="font-semibold text-slate-800 mb-4">Equipment assigned</h2>
+    {% if current_assignments %}
+    <ul class="space-y-2 text-sm">
+      {% for a in current_assignments %}
+      <li>{{ a.equipment.equipment_type | title }} — {{ a.equipment.serial_number }}{% if a.equipment.model %} ({{ a.equipment.model }}){% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-slate-500">No equipment assigned.</p>
+    {% if current_user.is_advisor %}<a href="{{ url_for('equipment.deliver') }}" class="text-abonnet font-medium mt-2 inline-block">Deliver equipment</a>{% endif %}
+    {% endif %}
+    <h2 class="font-semibold text-slate-800 mt-6 mb-2">Invoices</h2>
+    <a href="{{ url_for('invoices.list_invoices') }}?contract_id={{ contract.id }}" class="text-abonnet font-medium">View invoices</a>
+  </div>
+</div>
+<p class="mt-4"><a href="{{ url_for('contracts.list_contracts') }}" class="text-abonnet font-medium">← Back to contracts</a></p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Terminate contract — ABONNET ISMS{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Terminate contract</h1>
+<div class="max-w-lg bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+  <p class="text-slate-600 mb-4">Terminate <strong>{{ contract.contract_number }}</strong> for <strong>{{ contract.client.name }}</strong>. This will release any assigned equipment. Contract will remain in history.</p>
+  <form method="post" action="{{ url_for('contracts.terminate', contract_id=contract.id) }}">
+    <div class="flex gap-3 mt-4">
+      <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700">Confirm termination</button>
+      <a href="{{ url_for('contracts.detail', contract_id=contract.id) }}" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

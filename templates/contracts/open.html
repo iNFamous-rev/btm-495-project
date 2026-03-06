@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Open contract — ABONNET ISMS{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Open contract</h1>
+<div class="max-w-lg bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+  <form method="post" action="{{ url_for('contracts.open_contract') }}" class="space-y-4">
+    <div>
+      <label for="client_id" class="block text-sm font-medium text-slate-700 mb-1">Client *</label>
+      <select id="client_id" name="client_id" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-abonnet focus:border-abonnet">
+        <option value="">Select client</option>
+        {% for c in clients %}
+        <option value="{{ c.id }}" {% if preselected_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.client_type }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-2">Contract length *</label>
+      <div class="space-y-2">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="contract_length_choice" value="12" checked class="text-abonnet focus:ring-abonnet contract-length-radio">
+          <span>12 months (annual)</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="contract_length_choice" value="custom" class="text-abonnet focus:ring-abonnet contract-length-radio">
+          <span>Custom:</span>
+          <input type="number" id="custom_months" name="custom_months" min="1" max="120" value="12" class="w-20 px-2 py-1 border border-slate-300 rounded-lg focus:ring-2 focus:ring-abonnet focus:border-abonnet" disabled>
+          <span>months</span>
+        </label>
+      </div>
+    </div>
+    <div>
+      <label for="monthly_fee" class="block text-sm font-medium text-slate-700 mb-1">Monthly fee ($) *</label>
+      <input type="number" id="monthly_fee" name="monthly_fee" step="0.01" min="0" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-abonnet focus:border-abonnet">
+    </div>
+    <div>
+      <label for="notes" class="block text-sm font-medium text-slate-700 mb-1">Notes</label>
+      <textarea id="notes" name="notes" rows="2" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-abonnet focus:border-abonnet"></textarea>
+    </div>
+    <div class="flex gap-3">
+      <button type="submit" class="px-4 py-2 bg-abonnet text-white rounded-lg font-medium hover:bg-abonnet-dark">Create contract</button>
+      <a href="{{ url_for('contracts.list_contracts') }}" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50">Cancel</a>
+    </div>
+  </form>
+</div>
+<p class="mt-4 text-sm text-slate-500">Contract starts today. Choose 12 months (annual) or a custom length (1–120 months). Create a client first if needed.</p>
+<script>
+  document.querySelectorAll('.contract-length-radio').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      var customInput = document.getElementById('custom_months');
+      customInput.disabled = this.value !== 'custom';
+    });
+  });
+</script>
+{% endblock %}
